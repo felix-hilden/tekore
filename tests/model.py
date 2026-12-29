@@ -4,7 +4,7 @@ import pytest
 from pydantic import ValidationError
 
 from tekore._model.serialise import Model, StrEnum, UnknownModelAttributeWarning
-from tekore.model import SimplePlaylistPaging
+from tekore.model import CurrentlyPlayingContext, Device, SimplePlaylistPaging
 
 
 class E(StrEnum):
@@ -164,3 +164,45 @@ class TestSimplePlaylistPaging:
             previous=None,
         )
         assert paging.items == [None, None]
+
+
+class TestDevice:
+    @staticmethod
+    def device(device_id):
+        return {
+            "id": device_id,
+            "is_active": True,
+            "is_private_session": False,
+            "is_restricted": device_id is None,
+            "name": "Speaker",
+            "type": "Speaker",
+            "volume_percent": 50,
+            "supports_volume": True,
+        }
+
+    @pytest.mark.parametrize("device_id", ["device-id", None])
+    def test_device_id(self, device_id):
+        device = Device(**self.device(device_id))
+        assert device.id == device_id
+        assert device.model_dump()["id"] == device_id
+
+    @pytest.mark.parametrize("device_id", ["device-id", None])
+    def test_currently_playing_context_device_id(self, device_id):
+        context = CurrentlyPlayingContext(
+            actions={"disallows": {}},
+            currently_playing_type="track",
+            is_playing=True,
+            timestamp=1,
+            context=None,
+            progress_ms=0,
+            item=None,
+            device=self.device(device_id),
+            repeat_state="off",
+            shuffle_state=False,
+            smart_shuffle=False,
+        )
+        assert context.device.id == device_id
+
+    def test_invalid_device_id(self):
+        with pytest.raises(ValidationError):
+            Device(**self.device(["invalid"]))

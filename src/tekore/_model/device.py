@@ -23,8 +23,13 @@ class DeviceType(StrEnum):
 
 
 class Device(Identifiable):
-    """Playback device."""
+    """
+    Playback device.
 
+    :attr:`id` is ``None`` when Spotify does not provide a device ID.
+    """
+
+    id: str | None
     is_active: bool
     is_private_session: bool
     is_restricted: bool
