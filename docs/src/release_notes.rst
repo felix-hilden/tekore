@@ -3,6 +3,13 @@
 
 Release notes
 =============
+Unreleased
+----------
+Fixed
+*****
+- Allow ``Device.id`` to be ``None`` so that playback
+  responses without a device ID can be parsed (:issue:`355`)
+
 7.0.0 (2026-11-14)
 ------------------
 Changed
